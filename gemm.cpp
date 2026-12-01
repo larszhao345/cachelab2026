@@ -49,18 +49,76 @@ void gemm_case0(ptr_reg A, ptr_reg B, ptr_reg C, ptr_reg buffer)
 
 void gemm_case1(ptr_reg A, ptr_reg B, ptr_reg C, ptr_reg buffer)
 {
-  for (reg i = 0; i < m; ++i)
+  reg i = 0;
+  for (; i + 3 < m; i = i + 4)
   {
-    for (reg j = 0; j < p; ++j)
+    reg j = 0;
+    for (; j + 3 < p; j = j + 4)
     {
-      reg tmpc = 0;
+      reg c0=0, c1=0, c2=0, c3=0, c4=0, c5=0, c6=0, c7=0;
+      reg c8=0, c9=0, c10=0, c11=0, c12=0, c13=0, c14=0, c15=0;
       for (reg k = 0; k < n; ++k)
       {
-        reg tmpa = A[i * n + k];
-        reg tmpb = B[k * p + j];
-        tmpc += tmpa * tmpb;
+        reg a0 = A[(i+0)*n+k];
+        reg a1 = A[(i+1)*n+k];
+        reg a2 = A[(i+2)*n+k];
+        reg a3 = A[(i+3)*n+k];
+        reg b0 = B[k*p+j+0];
+        reg b1 = B[k*p+j+1];
+        reg b2 = B[k*p+j+2];
+        reg b3 = B[k*p+j+3];
+        c0  = c0  + a0*b0; c1  = c1  + a0*b1; c2  = c2  + a0*b2; c3  = c3  + a0*b3;
+        c4  = c4  + a1*b0; c5  = c5  + a1*b1; c6  = c6  + a1*b2; c7  = c7  + a1*b3;
+        c8  = c8  + a2*b0; c9  = c9  + a2*b1; c10 = c10 + a2*b2; c11 = c11 + a2*b3;
+        c12 = c12 + a3*b0; c13 = c13 + a3*b1; c14 = c14 + a3*b2; c15 = c15 + a3*b3;
       }
-      C[i * p + j] = tmpc;
+      C[(i+0)*p+j+0]=c0;  C[(i+0)*p+j+1]=c1;  C[(i+0)*p+j+2]=c2;  C[(i+0)*p+j+3]=c3;
+      C[(i+1)*p+j+0]=c4;  C[(i+1)*p+j+1]=c5;  C[(i+1)*p+j+2]=c6;  C[(i+1)*p+j+3]=c7;
+      C[(i+2)*p+j+0]=c8;  C[(i+2)*p+j+1]=c9;  C[(i+2)*p+j+2]=c10; C[(i+2)*p+j+3]=c11;
+      C[(i+3)*p+j+0]=c12; C[(i+3)*p+j+1]=c13; C[(i+3)*p+j+2]=c14; C[(i+3)*p+j+3]=c15;
+    }
+    for (; j < p; ++j)
+    {
+      reg s0=0, s1=0, s2=0, s3=0;
+      for (reg k = 0; k < n; ++k)
+      {
+        reg b  = B[k*p+j];
+        reg a0 = A[(i+0)*n+k];
+        reg a1 = A[(i+1)*n+k];
+        reg a2 = A[(i+2)*n+k];
+        reg a3 = A[(i+3)*n+k];
+        s0 = s0 + a0*b; s1 = s1 + a1*b; s2 = s2 + a2*b; s3 = s3 + a3*b;
+      }
+      C[(i+0)*p+j]=s0; C[(i+1)*p+j]=s1; C[(i+2)*p+j]=s2; C[(i+3)*p+j]=s3;
+    }
+  }
+  for (; i < m; ++i)
+  {
+    reg j = 0;
+    for (; j + 3 < p; j = j + 4)
+    {
+      reg d0=0, d1=0, d2=0, d3=0;
+      for (reg k = 0; k < n; ++k)
+      {
+        reg a  = A[i*n+k];
+        reg b0 = B[k*p+j+0];
+        reg b1 = B[k*p+j+1];
+        reg b2 = B[k*p+j+2];
+        reg b3 = B[k*p+j+3];
+        d0 = d0 + a*b0; d1 = d1 + a*b1; d2 = d2 + a*b2; d3 = d3 + a*b3;
+      }
+      C[i*p+j+0]=d0; C[i*p+j+1]=d1; C[i*p+j+2]=d2; C[i*p+j+3]=d3;
+    }
+    for (; j < p; ++j)
+    {
+      reg c = 0;
+      for (reg k = 0; k < n; ++k)
+      {
+        reg a = A[i*n+k];
+        reg b = B[k*p+j];
+        c = c + a*b;
+      }
+      C[i*p+j] = c;
     }
   }
 }
@@ -75,18 +133,76 @@ void gemm_case1(ptr_reg A, ptr_reg B, ptr_reg C, ptr_reg buffer)
 
 void gemm_case2(ptr_reg A, ptr_reg B, ptr_reg C, ptr_reg buffer)
 {
-  for (reg i = 0; i < m; ++i)
+  reg i = 0;
+  for (; i + 3 < m; i = i + 4)
   {
-    for (reg j = 0; j < p; ++j)
+    reg j = 0;
+    for (; j + 3 < p; j = j + 4)
     {
-      reg tmpc = 0;
+      reg c0=0, c1=0, c2=0, c3=0, c4=0, c5=0, c6=0, c7=0;
+      reg c8=0, c9=0, c10=0, c11=0, c12=0, c13=0, c14=0, c15=0;
       for (reg k = 0; k < n; ++k)
       {
-        reg tmpa = A[i * n + k];
-        reg tmpb = B[k * p + j];
-        tmpc += tmpa * tmpb;
+        reg a0 = A[(i+0)*n+k];
+        reg a1 = A[(i+1)*n+k];
+        reg a2 = A[(i+2)*n+k];
+        reg a3 = A[(i+3)*n+k];
+        reg b0 = B[k*p+j+0];
+        reg b1 = B[k*p+j+1];
+        reg b2 = B[k*p+j+2];
+        reg b3 = B[k*p+j+3];
+        c0  = c0  + a0*b0; c1  = c1  + a0*b1; c2  = c2  + a0*b2; c3  = c3  + a0*b3;
+        c4  = c4  + a1*b0; c5  = c5  + a1*b1; c6  = c6  + a1*b2; c7  = c7  + a1*b3;
+        c8  = c8  + a2*b0; c9  = c9  + a2*b1; c10 = c10 + a2*b2; c11 = c11 + a2*b3;
+        c12 = c12 + a3*b0; c13 = c13 + a3*b1; c14 = c14 + a3*b2; c15 = c15 + a3*b3;
       }
-      C[i * p + j] = tmpc;
+      C[(i+0)*p+j+0]=c0;  C[(i+0)*p+j+1]=c1;  C[(i+0)*p+j+2]=c2;  C[(i+0)*p+j+3]=c3;
+      C[(i+1)*p+j+0]=c4;  C[(i+1)*p+j+1]=c5;  C[(i+1)*p+j+2]=c6;  C[(i+1)*p+j+3]=c7;
+      C[(i+2)*p+j+0]=c8;  C[(i+2)*p+j+1]=c9;  C[(i+2)*p+j+2]=c10; C[(i+2)*p+j+3]=c11;
+      C[(i+3)*p+j+0]=c12; C[(i+3)*p+j+1]=c13; C[(i+3)*p+j+2]=c14; C[(i+3)*p+j+3]=c15;
+    }
+    for (; j < p; ++j)
+    {
+      reg s0=0, s1=0, s2=0, s3=0;
+      for (reg k = 0; k < n; ++k)
+      {
+        reg b  = B[k*p+j];
+        reg a0 = A[(i+0)*n+k];
+        reg a1 = A[(i+1)*n+k];
+        reg a2 = A[(i+2)*n+k];
+        reg a3 = A[(i+3)*n+k];
+        s0 = s0 + a0*b; s1 = s1 + a1*b; s2 = s2 + a2*b; s3 = s3 + a3*b;
+      }
+      C[(i+0)*p+j]=s0; C[(i+1)*p+j]=s1; C[(i+2)*p+j]=s2; C[(i+3)*p+j]=s3;
+    }
+  }
+  for (; i < m; ++i)
+  {
+    reg j = 0;
+    for (; j + 3 < p; j = j + 4)
+    {
+      reg d0=0, d1=0, d2=0, d3=0;
+      for (reg k = 0; k < n; ++k)
+      {
+        reg a  = A[i*n+k];
+        reg b0 = B[k*p+j+0];
+        reg b1 = B[k*p+j+1];
+        reg b2 = B[k*p+j+2];
+        reg b3 = B[k*p+j+3];
+        d0 = d0 + a*b0; d1 = d1 + a*b1; d2 = d2 + a*b2; d3 = d3 + a*b3;
+      }
+      C[i*p+j+0]=d0; C[i*p+j+1]=d1; C[i*p+j+2]=d2; C[i*p+j+3]=d3;
+    }
+    for (; j < p; ++j)
+    {
+      reg c = 0;
+      for (reg k = 0; k < n; ++k)
+      {
+        reg a = A[i*n+k];
+        reg b = B[k*p+j];
+        c = c + a*b;
+      }
+      C[i*p+j] = c;
     }
   }
 }
@@ -101,18 +217,76 @@ void gemm_case2(ptr_reg A, ptr_reg B, ptr_reg C, ptr_reg buffer)
 
 void gemm_case3(ptr_reg A, ptr_reg B, ptr_reg C, ptr_reg buffer)
 {
-  for (reg i = 0; i < m; ++i)
+  reg i = 0;
+  for (; i + 3 < m; i = i + 4)
   {
-    for (reg j = 0; j < p; ++j)
+    reg j = 0;
+    for (; j + 3 < p; j = j + 4)
     {
-      reg tmpc = 0;
+      reg c0=0, c1=0, c2=0, c3=0, c4=0, c5=0, c6=0, c7=0;
+      reg c8=0, c9=0, c10=0, c11=0, c12=0, c13=0, c14=0, c15=0;
       for (reg k = 0; k < n; ++k)
       {
-        reg tmpa = A[i * n + k];
-        reg tmpb = B[k * p + j];
-        tmpc += tmpa * tmpb;
+        reg a0 = A[(i+0)*n+k];
+        reg a1 = A[(i+1)*n+k];
+        reg a2 = A[(i+2)*n+k];
+        reg a3 = A[(i+3)*n+k];
+        reg b0 = B[k*p+j+0];
+        reg b1 = B[k*p+j+1];
+        reg b2 = B[k*p+j+2];
+        reg b3 = B[k*p+j+3];
+        c0  = c0  + a0*b0; c1  = c1  + a0*b1; c2  = c2  + a0*b2; c3  = c3  + a0*b3;
+        c4  = c4  + a1*b0; c5  = c5  + a1*b1; c6  = c6  + a1*b2; c7  = c7  + a1*b3;
+        c8  = c8  + a2*b0; c9  = c9  + a2*b1; c10 = c10 + a2*b2; c11 = c11 + a2*b3;
+        c12 = c12 + a3*b0; c13 = c13 + a3*b1; c14 = c14 + a3*b2; c15 = c15 + a3*b3;
       }
-      C[i * p + j] = tmpc;
+      C[(i+0)*p+j+0]=c0;  C[(i+0)*p+j+1]=c1;  C[(i+0)*p+j+2]=c2;  C[(i+0)*p+j+3]=c3;
+      C[(i+1)*p+j+0]=c4;  C[(i+1)*p+j+1]=c5;  C[(i+1)*p+j+2]=c6;  C[(i+1)*p+j+3]=c7;
+      C[(i+2)*p+j+0]=c8;  C[(i+2)*p+j+1]=c9;  C[(i+2)*p+j+2]=c10; C[(i+2)*p+j+3]=c11;
+      C[(i+3)*p+j+0]=c12; C[(i+3)*p+j+1]=c13; C[(i+3)*p+j+2]=c14; C[(i+3)*p+j+3]=c15;
+    }
+    for (; j < p; ++j)
+    {
+      reg s0=0, s1=0, s2=0, s3=0;
+      for (reg k = 0; k < n; ++k)
+      {
+        reg b  = B[k*p+j];
+        reg a0 = A[(i+0)*n+k];
+        reg a1 = A[(i+1)*n+k];
+        reg a2 = A[(i+2)*n+k];
+        reg a3 = A[(i+3)*n+k];
+        s0 = s0 + a0*b; s1 = s1 + a1*b; s2 = s2 + a2*b; s3 = s3 + a3*b;
+      }
+      C[(i+0)*p+j]=s0; C[(i+1)*p+j]=s1; C[(i+2)*p+j]=s2; C[(i+3)*p+j]=s3;
+    }
+  }
+  for (; i < m; ++i)
+  {
+    reg j = 0;
+    for (; j + 3 < p; j = j + 4)
+    {
+      reg d0=0, d1=0, d2=0, d3=0;
+      for (reg k = 0; k < n; ++k)
+      {
+        reg a  = A[i*n+k];
+        reg b0 = B[k*p+j+0];
+        reg b1 = B[k*p+j+1];
+        reg b2 = B[k*p+j+2];
+        reg b3 = B[k*p+j+3];
+        d0 = d0 + a*b0; d1 = d1 + a*b1; d2 = d2 + a*b2; d3 = d3 + a*b3;
+      }
+      C[i*p+j+0]=d0; C[i*p+j+1]=d1; C[i*p+j+2]=d2; C[i*p+j+3]=d3;
+    }
+    for (; j < p; ++j)
+    {
+      reg c = 0;
+      for (reg k = 0; k < n; ++k)
+      {
+        reg a = A[i*n+k];
+        reg b = B[k*p+j];
+        c = c + a*b;
+      }
+      C[i*p+j] = c;
     }
   }
 }
